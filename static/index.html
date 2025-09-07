@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SatSec Live Dashboard</title>
+  <style>
+    :root{--bg:#0b0f14;--card:#131a22;--text:#e8eef5;--muted:#8aa2b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui}
+    header{padding:16px;border-bottom:1px solid #1f2937;background:#0f1720;position:sticky;top:0}
+    main{max-width:1100px;margin:0 auto;padding:16px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:var(--card);border:1px solid #1f2937;border-radius:16px;padding:16px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid #1f2937;background:#0b1220}
+    .pill.bad{border-color:#7f1d1d;color:#fecaca}
+  </style>
+</head>
+<body>
+<header><h2>SatSec — Live Telemetry</h2></header>
+<main>
+  <div class="grid">
+    <div class="card">
+      <h3>Current Frame</h3>
+      <pre id="frame">loading…</pre>
+    </div>
+    <div class="card">
+      <h3>Alerts</h3>
+      <div id="alerts" class="row"></div>
+    </div>
+  </div>
+</main>
+<script>
+async function poll(){
+  try{
+    const r = await fetch('/api/live');
+    const j = await r.json();
+    document.getElementById('frame').textContent = JSON.stringify(j.frame, null, 2);
+    const alerts = document.getElementById('alerts');
+    alerts.innerHTML = '';
+    (j.alerts||[]).forEach(a=>{
+      const span = document.createElement('span');
+      span.className = 'pill bad';
+      span.textContent = a;
+      alerts.appendChild(span);
+    });
+  }catch(e){ console.error(e); }
+}
+setInterval(poll, 1000);
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: satsec-flask
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: satsec-flask
+  template:
+    metadata:
+      labels:
+        app: satsec-flask
+    spec:
+      containers:
+      - name: satsec-flask
+        image: satsec-flask:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
